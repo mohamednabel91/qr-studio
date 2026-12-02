@@ -64,8 +64,23 @@ On Windows, run `build_windows.bat` from the project folder. The build uses PyIn
 
 Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CLI remote logo downloads require network access and should use trusted URLs only; requests are not sandboxed. SVG contains an embedded PNG rather than vector modules. Social payload validation does not verify account existence.
 
-## Author and license
+## License
 
-Mohamed Nabel — [GitHub](https://github.com/MidoNabil91).
+This project is licensed under the [MIT License](LICENSE).
+Third-party dependencies retain their respective licenses.
 
-Copyright (c) 2026 Mohamed Nabel. MIT license for project source; dependencies retain their own licenses.
+## Author & Contact
+
+Developed by **Mohamed Nabel**
+
+Procurement, Operations & Python Application Development
+
+For project inquiries, collaboration, and custom automation solutions:
+
+- **LinkedIn:** [Mohamed Abdeldayem](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5/)
+- **GitHub:** [MidoNabil91](https://github.com/MidoNabil91)
+- **Location:** Kuwait (GCC & Remote Opportunities)
+
+---
+
+© 2026 Mohamed Nabel.
