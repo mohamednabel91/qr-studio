@@ -3,7 +3,7 @@
 # File        : modules/vcard.py
 # Description : Vcard payload construction and CLI handler.
 # Author      : Mohamed Nabel
-# GitHub      : https://github.com/MidoNabil91
+# GitHub      : https://github.com/mohamednabel91
 # Copyright   : (c) 2026 Mohamed Nabel
 # =============================================================================
 

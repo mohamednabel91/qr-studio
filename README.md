@@ -78,7 +78,7 @@ Procurement, Operations & Python Application Development
 For project inquiries, collaboration, and custom automation solutions:
 
 - **LinkedIn:** [Mohamed Abdeldayem](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5/)
-- **GitHub:** [MidoNabil91](https://github.com/MidoNabil91)
+- **GitHub:** [mohamednabel91](https://github.com/mohamednabel91)
 - **Location:** Kuwait (GCC & Remote Opportunities)
 
 ---

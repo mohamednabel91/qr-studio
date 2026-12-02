@@ -3,7 +3,7 @@
 # File        : tests/test_workflows.py
 # Description : Regression smoke tests for original QR workflows.
 # Author      : Mohamed Nabel
-# GitHub      : https://github.com/MidoNabil91
+# GitHub      : https://github.com/mohamednabel91
 # Copyright   : (c) 2026 Mohamed Nabel
 # =============================================================================
 

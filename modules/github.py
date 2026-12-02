@@ -3,7 +3,7 @@
 # File        : modules/github.py
 # Description : Github payload construction and CLI handler.
 # Author      : Mohamed Nabel
-# GitHub      : https://github.com/MidoNabil91
+# GitHub      : https://github.com/mohamednabel91
 # Copyright   : (c) 2026 Mohamed Nabel
 # =============================================================================
 
@@ -30,7 +30,7 @@ def build_github_payload(user_or_url: str) -> tuple[str, str]:
 
 def handle_github_qr(output_dir: Path) -> None:
     """Handle github qr."""
-    user_or_url = input("GitHub username or full URL (e.g. MidoNabil91): ").strip()
+    user_or_url = input("GitHub username or full URL (e.g. mohamednabel91): ").strip()
     if not user_or_url:
         print("GitHub username or URL cannot be empty.")
         return

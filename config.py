@@ -3,7 +3,7 @@
 # File        : config.py
 # Description : Central paths and default settings.
 # Author      : Mohamed Nabel
-# GitHub      : https://github.com/MidoNabil91
+# GitHub      : https://github.com/mohamednabel91
 # Copyright   : (c) 2026 Mohamed Nabel
 # =============================================================================
 
