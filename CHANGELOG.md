@@ -1,0 +1,45 @@
+# Changelog
+
+## Phase 1.1
+- Split original CLI into modules and shared core.
+- Extracted reusable payload builders.
+- Made quick link mode non-interactive.
+- Added English headers and documentation.
+- Closed Excel workbook after reading.
+
+## Phase 1.2
+- Added shared validation, masked Wi-Fi input, unique output filenames, bounded logo loading and streaming Excel processing.
+- Added reliability regression tests.
+
+## Phase 1.3
+
+- Added direct CLI for all eight modes and reusable Excel batch entry point.
+- Added ten CLI regression tests, including OpenCV payload decoding.
+- Preserved the interactive menu and legacy quick-link option.
+
+## Phase 2
+- Added compact PySide6 desktop interface and in-memory shared QR rendering.
+- Preserved original CLI and batch workflows.
+
+## Phase 2.1
+- Split desktop configuration and responsive preview into two panels.
+- Added colored mode icons, color swatches, hover states and clipboard image copying.
+- Preserved existing backend and CLI.
+
+## Phase 2.2
+- Moved branding into the configuration panel and removed numbered section headings.
+- Moved version and copyright to the footer.
+- Preserved existing QR workflows.
+
+## Phase 2.3
+- Fixed mode grid, compact forms, SVG icons, input hints and clearer selection.
+
+## Phase 3 — Reliability
+- Added PNG/SVG export selection and explicit file extensions.
+- SVG preserves the raster preview, including custom logos.
+- URL/Text logo selection now requires an actual custom logo instead of silently ignoring the checkbox.
+- Added OpenCV round-trip and export regression tests (31 tests passed).
+
+## v1.0.0 — Release preparation
+- Added release documentation, MIT license, application icon, examples and Windows build script.
+- Preserved Phase 3 functionality and desktop layout.

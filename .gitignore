@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+output_qrs/
+logo.png
+.pytest_cache/
+venv/
+build/
+dist/
+*.spec
+*.exe
+.env
