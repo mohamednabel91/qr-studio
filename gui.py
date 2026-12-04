@@ -1,3 +1,12 @@
+# =============================================================================
+# Project     : QR Studio
+# File        : gui.py
+# Description : Compact desktop interface using the existing QR Studio backend.
+# Author      : Mohamed Nabel
+# GitHub      : https://github.com/mohamednabel91
+# Copyright   : (c) 2026 Mohamed Nabel
+# =============================================================================
+
 """Compact desktop interface using the existing QR Studio backend."""
 import sys
 from pathlib import Path

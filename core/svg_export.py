@@ -1,3 +1,12 @@
+# =============================================================================
+# Project     : QR Studio
+# File        : svg_export.py
+# Description : Lossless SVG export of the rendered QR, including its optional logo.
+# Author      : Mohamed Nabel
+# GitHub      : https://github.com/mohamednabel91
+# Copyright   : (c) 2026 Mohamed Nabel
+# =============================================================================
+
 """Lossless SVG export of the rendered QR, including its optional logo."""
 from base64 import b64encode
 from io import BytesIO

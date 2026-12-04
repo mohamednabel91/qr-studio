@@ -1,3 +1,14 @@
+# =============================================================================
+# Project     : QR Studio
+# File        : test_roundtrip.py
+# Description : Round-trip tests: generated QR codes decode back to their payload.
+# Author      : Mohamed Nabel
+# GitHub      : https://github.com/mohamednabel91
+# Copyright   : (c) 2026 Mohamed Nabel
+# =============================================================================
+
+"""Round-trip tests: generated QR codes decode back to their payload."""
+
 import unittest
 import tempfile
 from pathlib import Path
