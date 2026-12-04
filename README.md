@@ -69,18 +69,12 @@ Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CL
 This project is licensed under the [MIT License](LICENSE).
 Third-party dependencies retain their respective licenses.
 
-## Author & Contact
-
-Developed by **Mohamed Nabel**
-
-Procurement, Operations & Python Application Development
-
-For project inquiries, collaboration, and custom automation solutions:
-
-- **LinkedIn:** [Mohamed Abdeldayem](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5/)
-- **GitHub:** [mohamednabel91](https://github.com/mohamednabel91)
-- **Location:** Kuwait (GCC & Remote Opportunities)
-
 ---
 
-© 2026 Mohamed Nabel.
+## 👨‍💻 Author
+
+**Mohamed Nabel**  
+*Procurement & Operations Professional | Python Automation*
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat&logo=linkedin)](https://www.linkedin.com/in/mohamed-abdeldayem-b80174a5)
+[![GitHub](https://img.shields.io/badge/GitHub-mohamednabel91-181717?style=flat&logo=github)](https://github.com/mohamednabel91)
