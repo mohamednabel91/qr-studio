@@ -16,6 +16,19 @@ A lightweight Python desktop toolkit for generating, customizing and scanning QR
 - Excel batch generation with generated, failed and skipped counts.
 - Interactive and direct CLI modes.
 
+## Export Read-back Check (v1.1.0)
+
+A QR code can look fine on screen and still fail to scan once colors, a logo or a small size are applied. Before saving a PNG or SVG from the desktop app, QR Studio now reads the final image back and compares it with what you entered:
+
+1. The first reader decodes the final image.
+2. If it can't confirm an exact match, a second reader tries.
+3. If the content matches, the save dialog opens as usual.
+
+- Different content: export is blocked and nothing is saved.
+- Unreadable code or check unavailable: a warning appears with Cancel (default) or Export Anyway for that file.
+
+The check covers desktop single-code export only. The CLI, Excel batch, image copy and scanning are unchanged.
+
 ## Getting started
 
 Python 3.10+; Python 3.12 recommended for the Windows build.
@@ -55,7 +68,7 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 python -m unittest discover -v
 ```
 
-31 automated tests passed during v1.0.0 release preparation. The author also completed seven manual acceptance checks on Phase 3. Readability is not guaranteed for every color combination, logo or camera.
+39 automated tests passed for v1.1.0, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
 
 ## Windows executable
 
@@ -64,6 +77,19 @@ On Windows, run `build_windows.bat` from the project folder. The build uses PyIn
 ## Privacy and limitations
 
 Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CLI remote logo downloads require network access and should use trusted URLs only; requests are not sandboxed. SVG contains an embedded PNG rather than vector modules. Social payload validation does not verify account existence.
+
+## Version History
+
+### v1.1.0
+
+- Desktop PNG and SVG export checks the final image against the original content before saving
+- A second local reader is used when the first can't confirm a match
+- Export is blocked on different content; unreadable codes need an explicit Export Anyway
+- Added read-back tests (39 tests in total)
+
+### v1.0.0
+
+- Initial release: desktop app, CLI, Excel batch, PNG/SVG export, scanning from image files and Windows build
 
 ## License
 
