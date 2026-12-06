@@ -1,6 +1,6 @@
 # QR Studio
 
-**Create. Customize. Scan.** — v1.0.0
+**Create. Customize. Scan.** — v1.1.0
 
 A lightweight Python desktop toolkit for generating, customizing and scanning QR codes, with Excel batch processing and a command-line interface. Local generation and scanning work offline.
 
@@ -11,6 +11,7 @@ A lightweight Python desktop toolkit for generating, customizing and scanning QR
 - Text/URL, Wi-Fi, WhatsApp, email, vCard, GitHub and LinkedIn payloads.
 - Custom colors, resolution, center logo and image preview.
 - PNG export and SVG export with embedded raster image (not true vector).
+- Desktop single-code export checks the final PNG or embedded SVG image against its original content before saving. Different content blocks export. An unreadable code or unavailable check requires explicit confirmation to continue.
 - QR decoding from image files using OpenCV; no live camera mode.
 - Excel batch generation with generated, failed and skipped counts.
 - Interactive and direct CLI modes.
@@ -54,7 +55,7 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 python -m unittest discover -v
 ```
 
-31 automated tests passed during release preparation. The author also completed seven manual acceptance checks on Phase 3. Readability is not guaranteed for every color combination, logo or camera.
+31 automated tests passed during v1.0.0 release preparation. The author also completed seven manual acceptance checks on Phase 3. Readability is not guaranteed for every color combination, logo or camera.
 
 ## Windows executable
 

@@ -43,3 +43,9 @@
 ## v1.0.0 — Release preparation
 - Added release documentation, MIT license, application icon, examples and Windows build script.
 - Preserved Phase 3 functionality and desktop layout.
+
+## v1.1.0
+
+- Verify the final desktop QR image against its exact original content before PNG or SVG export.
+- Use a second local QR reader when the first does not find an exact match.
+- Block export on different decoded content. Offer a one-time override when the code is unreadable or the check is unavailable.

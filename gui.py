@@ -18,6 +18,7 @@ from PySide6.QtCore import QByteArray
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QColor, QFont
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QLineEdit, QComboBox, QCheckBox, QFileDialog, QMessageBox, QFormLayout, QButtonGroup, QPlainTextEdit, QFrame, QScrollArea, QSizePolicy)
 from core.generator import render_qr
+from core.qr_readback import ReadbackResult, check_qr_readback
 from core.svg_export import save_svg
 from core.logo_manager import build_builtin_icon, checked_logo
 from modules.wifi import build_wifi_payload
@@ -50,9 +51,10 @@ def mode_icon(mode,color):
 class Studio(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('QR Studio | V1.0.0')
+        self.setWindowTitle('QR Studio | V1.1.0')
         self.resize(1040, 760); self.setMinimumSize(780, 560)
         self.image = None; self.logo_path = None; self.source_pixmap = None
+        self._export_payload = None
         root = QVBoxLayout(self); root.setContentsMargins(18, 16, 18, 12); root.setSpacing(14)
         body = QHBoxLayout(); body.setSpacing(14); root.addLayout(body, 1)
         left = QFrame(); left.setObjectName('panel'); body.addWidget(left, 55)
@@ -94,7 +96,7 @@ class Studio(QWidget):
         self.custom=QPushButton('+ Add Logo'); self.custom.clicked.connect(self.choose_logo); actions.addWidget(self.custom)
         self.copy=QPushButton('Copy Image'); self.copy.clicked.connect(self.copy_image); actions.addWidget(self.copy)
         self.export=QPushButton('Export QR Code · PNG / SVG'); self.export.setObjectName('export'); self.export.clicked.connect(self.save); preview_layout.addWidget(self.export)
-        footer=QHBoxLayout(); root.addLayout(footer); self.status=QLabel('Ready'); self.status.setObjectName('status'); footer.addWidget(self.status,1); credits=QLabel('V1.0.0 | © 2026 Mohamed Nabel'); credits.setObjectName('muted'); footer.addWidget(credits)
+        footer=QHBoxLayout(); root.addLayout(footer); self.status=QLabel('Ready'); self.status.setObjectName('status'); footer.addWidget(self.status,1); credits=QLabel('V1.1.0 | © 2026 Mohamed Nabel'); credits.setObjectName('muted'); footer.addWidget(credits)
         for w in (self.fg,self.bg,self.res): w.currentTextChanged.connect(self.invalidate)
         self.logo.toggled.connect(self.invalidate)
         self.select_mode('text')
@@ -110,6 +112,7 @@ class Studio(QWidget):
         if self.image is not None:
             QApplication.clipboard().setImage(ImageQt(self.image)); self.status.setText('Image copied to clipboard')
     def invalidate(self,*args):
+        self._export_payload = None
         self.image=None; self.source_pixmap=None; self.preview.clear(); self.preview.setText('Your QR code will appear here'); self.export.setEnabled(False); self.copy.setEnabled(False); self.details.setText('Ready for preview')
     def select_mode(self,mode):
         self.mode=mode; self.invalidate(); self.result.clear(); self.result.setVisible(mode=='scan'); self.status.setText('Ready')
@@ -158,21 +161,83 @@ class Studio(QWidget):
                 else:
                     if m=='text': raise ValueError('Choose a custom logo using Add Logo.')
                     logo=build_builtin_icon(m)
-            self.image=render_qr(builders[m](),logo,foreground=self.fg.currentText(),background=self.bg.currentText(),resolution=int(self.res.currentText()))
+            payload = builders[m]()
+            self.image = render_qr(
+                payload,
+                logo,
+                foreground=self.fg.currentText(),
+                background=self.bg.currentText(),
+                resolution=int(self.res.currentText()),
+            )
+            self._export_payload = payload
             self.source_pixmap=QPixmap.fromImage(ImageQt(self.image)); self.update_preview(); self.details.setText(f"{self.image.width} × {self.image.height} px"); self.copy.setEnabled(True); self.export.setEnabled(True); self.status.setText('Generated — Wi-Fi QR contains credentials' if m=='wifi' else 'Generated — ready to export')
-        except Exception as e: self.status.setText('Error — check your input'); QMessageBox.warning(self,'QR Studio',str(e))
+        except Exception as error:
+            self.status.setText("Error — check your input")
+            QMessageBox.warning(self, "QR Studio", str(error))
+
+    def _confirm_unverified_export(self, result):
+        warning = QMessageBox(self)
+        warning.setIcon(QMessageBox.Icon.Warning)
+        warning.setWindowTitle("QR read-back check")
+        if result is ReadbackResult.UNREADABLE:
+            warning.setText("The QR code could not be read.")
+            warning.setInformativeText(
+                "Try a different resolution, removing the logo, or shortening the text."
+            )
+        else:
+            warning.setText("The QR read-back check is unavailable.")
+        cancel = warning.addButton(QMessageBox.StandardButton.Cancel)
+        export = warning.addButton("Export Anyway", QMessageBox.ButtonRole.AcceptRole)
+        warning.setDefaultButton(cancel)
+        warning.setEscapeButton(cancel)
+        warning.exec()
+        return warning.clickedButton() is export
+
     def save(self):
-        if self.image is None:return
-        path,selected=QFileDialog.getSaveFileName(self,'Export QR','qr_code','PNG (*.png);;SVG (*.svg)')
-        if path:
-            try:
-                target=Path(path)
-                suffix='.svg' if selected.startswith('SVG') else '.png'
-                if target.suffix.lower() != suffix: target=target.with_suffix(suffix)
-                if suffix=='.svg': save_svg(self.image,target)
-                else: self.image.save(target,format='PNG')
-                self.status.setText(f'{suffix[1:].upper()} saved')
-            except Exception as e: QMessageBox.warning(self,'Export failed',str(e))
+        image, payload = self.image, self._export_payload
+        if image is None or payload is None:
+            return
+
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            result = check_qr_readback(image, payload)
+        finally:
+            QApplication.restoreOverrideCursor()
+
+        if result is ReadbackResult.MISMATCH:
+            QMessageBox.warning(
+                self,
+                "Export blocked",
+                "The QR code read back as different content. Generate it again before exporting.",
+            )
+            return
+        if result in (
+            ReadbackResult.UNREADABLE,
+            ReadbackResult.UNAVAILABLE,
+        ) and not self._confirm_unverified_export(result):
+            return
+
+        path, selected = QFileDialog.getSaveFileName(
+            self, "Export QR", "qr_code", "PNG (*.png);;SVG (*.svg)"
+        )
+        if not path or image is not self.image:
+            return
+        try:
+            target = Path(path)
+            suffix = ".svg" if selected.startswith("SVG") else ".png"
+            if target.suffix.lower() != suffix:
+                target = target.with_suffix(suffix)
+            if suffix == ".svg":
+                save_svg(image, target)
+            else:
+                image.save(target, format="PNG")
+            self.status.setText(f"{suffix[1:].upper()} saved")
+        except Exception:
+            QMessageBox.warning(
+                self,
+                "Export failed",
+                "Could not save the QR image. Check the destination and try again.",
+            )
 
 def main():
     app=QApplication(sys.argv)
