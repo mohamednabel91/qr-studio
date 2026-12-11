@@ -1,5 +1,7 @@
 # QR Studio
 
+[![Tests](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml)
+
 **Create. Customize. Scan.** — v1.1.0
 
 A lightweight Python desktop toolkit for generating, customizing and scanning QR codes, with Excel batch processing and a command-line interface. Local generation and scanning work offline.
