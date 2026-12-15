@@ -28,6 +28,8 @@ from modules.github import build_github_payload
 from modules.linkedin import build_linkedin_payload
 from modules.vcard import build_vcard_payload
 from modules.batch_excel import generate_batch
+from config import APP_VERSION
+from about import AboutDialog
 
 FIELDS = {'text':['Text / URL'], 'wifi':['Network name','Password'], 'whatsapp':['Phone','Message'], 'email':['Email','Subject','Message'], 'github':['Profile / repository'], 'linkedin':['Profile / company'], 'vcard':['Full name','Phone','Email','Company']}
 
@@ -51,7 +53,7 @@ def mode_icon(mode,color):
 class Studio(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('QR Studio | V1.1.0')
+        self.setWindowTitle(f'QR Studio | V{APP_VERSION}')
         self.resize(1040, 760); self.setMinimumSize(780, 560)
         self.image = None; self.logo_path = None; self.source_pixmap = None
         self._export_payload = None
@@ -96,10 +98,13 @@ class Studio(QWidget):
         self.custom=QPushButton('+ Add Logo'); self.custom.clicked.connect(self.choose_logo); actions.addWidget(self.custom)
         self.copy=QPushButton('Copy Image'); self.copy.clicked.connect(self.copy_image); actions.addWidget(self.copy)
         self.export=QPushButton('Export QR Code · PNG / SVG'); self.export.setObjectName('export'); self.export.clicked.connect(self.save); preview_layout.addWidget(self.export)
-        footer=QHBoxLayout(); root.addLayout(footer); self.status=QLabel('Ready'); self.status.setObjectName('status'); footer.addWidget(self.status,1); credits=QLabel('V1.1.0 | © 2026 Mohamed Nabel'); credits.setObjectName('muted'); footer.addWidget(credits)
+        footer=QHBoxLayout(); root.addLayout(footer); self.status=QLabel('Ready'); self.status.setObjectName('status'); footer.addWidget(self.status,1); credits=QLabel(f'V{APP_VERSION} | © 2026 Mohamed Nabel'); credits.setObjectName('muted'); footer.addWidget(credits)
+        self.about=QPushButton('About'); self.about.setObjectName('aboutButton'); self.about.setAccessibleName('About QR Studio'); self.about.setCursor(Qt.CursorShape.PointingHandCursor); self.about.clicked.connect(self.show_about); footer.addWidget(self.about)
         for w in (self.fg,self.bg,self.res): w.currentTextChanged.connect(self.invalidate)
         self.logo.toggled.connect(self.invalidate)
         self.select_mode('text')
+    def show_about(self):
+        AboutDialog(self).exec()
     def update_preview(self):
         if self.source_pixmap is not None:
             size=self.preview.contentsRect().size()-QSize(24,24)
@@ -250,6 +255,8 @@ def main():
     QLabel#section { font-size:16px; font-weight:700; color:#f1f5f9; padding-bottom:5px; }
     QLabel#muted { color:#94a3b8; font-size:12px; }
     QLabel#status { color:#6ee7b7; }
+    QPushButton#aboutButton { background:transparent; border:none; color:#60a5fa; font-size:12px; padding:0 2px; }
+    QPushButton#aboutButton:hover { color:#93c5fd; text-decoration:underline; }
     QFrame#panel QLabel#preview { background:#ffffff; color:#526176; border-radius:10px; padding:12px; }
     QFrame#panel QPushButton, QFrame#panel QLineEdit, QFrame#panel QComboBox, QFrame#panel QPlainTextEdit { background:#1d2c41; border:1px solid #35475e; border-radius:7px; padding:6px; }
     QFrame#panel QLineEdit:focus, QFrame#panel QComboBox:focus { border:1px solid #60a5fa; }
