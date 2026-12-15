@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml)
 
-**Create. Customize. Scan.** — v1.1.0
+**Create. Customize. Scan.** — v1.1.1
 
 A lightweight Python desktop toolkit for generating, customizing and scanning QR codes, with Excel batch processing and a command-line interface. Local generation and scanning work offline.
 
@@ -17,6 +17,10 @@ A lightweight Python desktop toolkit for generating, customizing and scanning QR
 - QR decoding from image files using OpenCV; no live camera mode.
 - Excel batch generation with generated, failed and skipped counts.
 - Interactive and direct CLI modes.
+
+## About Window (v1.1.1)
+
+The desktop app now has a compact About window. Open it from **About** in the footer. It shows the version, the key features, the latest updates, and a developer card with the author's MN logo and links to GitHub and the website.
 
 ## Export Read-back Check (v1.1.0)
 
@@ -58,6 +62,8 @@ Use `examples/QR_Batch_Test.xlsx` in Batch Excel and choose an output directory.
 ## Architecture
 
 - `gui.py`: PySide6 desktop interface.
+- `about.py`: About window.
+- `assets/`: app icon and the author's logo.
 - `main.py`, `cli.py`: command-line entry points.
 - `core/`: rendering, validation, logo management and export.
 - `modules/`: payload builders and Excel workflow.
@@ -70,7 +76,7 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 python -m unittest discover -v
 ```
 
-39 automated tests passed for v1.1.0, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
+44 automated tests passed for v1.1.1, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
 
 ## Windows executable
 
@@ -81,6 +87,12 @@ On Windows, run `build_windows.bat` from the project folder. The build uses PyIn
 Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CLI remote logo downloads require network access and should use trusted URLs only; requests are not sandboxed. SVG contains an embedded PNG rather than vector modules. Social payload validation does not verify account existence.
 
 ## Version History
+
+### v1.1.1
+
+- Added an About window, opened from the footer
+- Added the developer logo to the About window
+- Added About and logo tests (44 tests in total)
 
 ### v1.1.0
 
@@ -97,6 +109,7 @@ Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CL
 
 This project is licensed under the [MIT License](LICENSE).
 Third-party dependencies retain their respective licenses.
+The MN logo is the author's personal mark and is not covered by the MIT licence.
 
 ---
 

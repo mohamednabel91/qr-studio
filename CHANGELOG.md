@@ -49,3 +49,8 @@
 - Verify the final desktop QR image against its exact original content before PNG or SVG export.
 - Use a second local QR reader when the first does not find an exact match.
 - Block export on different decoded content. Offer a one-time override when the code is unreadable or the check is unavailable.
+
+## v1.1.1
+
+- Added a compact About window, opened from the footer.
+- Added the developer logo to the About window.
