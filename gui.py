@@ -12,15 +12,16 @@ import sys
 from pathlib import Path
 from PIL import Image
 from PIL.ImageQt import ImageQt
-from PySide6.QtCore import Qt, QSize
+from PySide6.QtCore import Qt, QSize, QStandardPaths
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtCore import QByteArray
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QColor, QFont
-from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QLineEdit, QComboBox, QCheckBox, QFileDialog, QMessageBox, QFormLayout, QButtonGroup, QPlainTextEdit, QFrame, QScrollArea, QSizePolicy)
+from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QPushButton, QLineEdit, QComboBox, QCheckBox, QFileDialog, QMessageBox, QFormLayout, QButtonGroup, QPlainTextEdit, QFrame, QScrollArea, QSizePolicy, QInputDialog, QDialog)
 from core.generator import render_qr
 from core.qr_readback import ReadbackResult, check_qr_readback
 from core.svg_export import save_svg
 from core.logo_manager import build_builtin_icon, checked_logo
+from core.presets import BACKGROUNDS, DEFAULT_NAME, DEFAULT_PRESET, FOREGROUNDS, MAX_NAME_LENGTH, RESOLUTIONS, PresetError, PresetStore, clean_name
 from modules.wifi import build_wifi_payload
 from modules.whatsapp import build_whatsapp_payload
 from modules.email import build_email_payload
@@ -51,12 +52,14 @@ def mode_icon(mode,color):
     return QIcon(pix)
 
 class Studio(QWidget):
-    def __init__(self):
+    def __init__(self, data_dir=None):
         super().__init__()
         self.setWindowTitle(f'QR Studio | V{APP_VERSION}')
         self.resize(1040, 760); self.setMinimumSize(780, 560)
         self.image = None; self.logo_path = None; self.source_pixmap = None
         self._export_payload = None
+        self._applying_preset = False; self._preset_changed = False
+        self.presets = PresetStore(data_dir or QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))
         root = QVBoxLayout(self); root.setContentsMargins(18, 16, 18, 12); root.setSpacing(14)
         body = QHBoxLayout(); body.setSpacing(14); root.addLayout(body, 1)
         left = QFrame(); left.setObjectName('panel'); body.addWidget(left, 55)
@@ -73,19 +76,24 @@ class Studio(QWidget):
             b.setIcon(mode_icon(mode,color)); b.setIconSize(QSize(19,19)); self.group.addButton(b); grid.addWidget(b,i//3,i%3); b.clicked.connect(lambda checked=False,m=mode:self.select_mode(m))
             if i==0: b.setChecked(True)
         scroll = QScrollArea(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.Shape.NoFrame); outer.addWidget(scroll,1)
-        content = QWidget(); scroll.setWidget(content); layout = QVBoxLayout(content); layout.setContentsMargins(0,0,2,0); layout.setSpacing(6)
+        content = QWidget(); scroll.setWidget(content); layout = QVBoxLayout(content); layout.setContentsMargins(0,0,2,0); layout.setSpacing(5)
         self.heading=QLabel(); self.heading.setObjectName('section'); layout.addWidget(self.heading)
         self.form=QFormLayout(); self.form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow); self.form.setVerticalSpacing(5); layout.addLayout(self.form)
         self.hint=QLabel(); self.hint.setObjectName("muted"); self.hint.setWordWrap(True); layout.addWidget(self.hint)
         self.options=QFrame(); self.options.setObjectName('options'); layout.addWidget(self.options)
-        options=QFormLayout(self.options); options.setContentsMargins(0,4,0,0); options.setVerticalSpacing(5)
-        self.fg=QComboBox(); self.fg.addItems(['Black','Navy','DarkGreen','Purple','DarkRed']); options.addRow('QR color',self.fg)
-        self.bg=QComboBox(); self.bg.addItems(['White','Ivory','LightCyan','LightYellow']); options.addRow('Background',self.bg)
+        options=QFormLayout(self.options); options.setContentsMargins(0,4,0,0); options.setVerticalSpacing(4)
+        preset_row=QHBoxLayout(); preset_row.setSpacing(6)
+        self.preset=QComboBox(); self.preset.setAccessibleName('Style preset'); self.preset.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon); self.preset.setMinimumContentsLength(6); self.preset.activated.connect(self.pick_preset); preset_row.addWidget(self.preset,1)
+        self.save_preset=QPushButton('Save…'); self.save_preset.setAccessibleName('Save style preset'); self.save_preset.setToolTip('Save the current colors, resolution and logo as a preset'); self.save_preset.clicked.connect(self.save_style_preset); preset_row.addWidget(self.save_preset)
+        self.delete_preset=QPushButton('Delete'); self.delete_preset.setAccessibleName('Delete style preset'); self.delete_preset.clicked.connect(self.delete_style_preset); preset_row.addWidget(self.delete_preset)
+        options.addRow('Style preset',preset_row)
+        self.fg=QComboBox(); self.fg.addItems(FOREGROUNDS); options.addRow('QR color',self.fg)
+        self.bg=QComboBox(); self.bg.addItems(BACKGROUNDS); options.addRow('Background',self.bg)
         for combo in (self.fg,self.bg):
             for i in range(combo.count()):
                 swatch=QPixmap(18,18); swatch.fill(QColor(combo.itemText(i))); combo.setItemIcon(i,QIcon(swatch))
-        self.res=QComboBox(); self.res.addItems(['512','1024','2048']); self.res.setCurrentText('1024'); options.addRow('Resolution (px)',self.res)
-        self.logo=QCheckBox('Center logo'); options.addRow(self.logo)
+        self.res=QComboBox(); self.res.addItems([str(r) for r in RESOLUTIONS]); self.res.setCurrentText('1024')
+        self.logo=QCheckBox('Center logo'); res_row=QHBoxLayout(); res_row.setSpacing(12); res_row.addWidget(self.res,1); res_row.addWidget(self.logo); options.addRow('Resolution (px)',res_row)
         layout.addStretch(1)
         self.generate=QPushButton('Generate QR'); self.generate.setObjectName('generate'); self.generate.clicked.connect(self.run); outer.addWidget(self.generate)
         right=QFrame(); right.setObjectName('panel'); body.addWidget(right,45)
@@ -102,7 +110,10 @@ class Studio(QWidget):
         self.about=QPushButton('About'); self.about.setObjectName('aboutButton'); self.about.setAccessibleName('About QR Studio'); self.about.setCursor(Qt.CursorShape.PointingHandCursor); self.about.clicked.connect(self.show_about); footer.addWidget(self.about)
         for w in (self.fg,self.bg,self.res): w.currentTextChanged.connect(self.invalidate)
         self.logo.toggled.connect(self.invalidate)
-        self.select_mode('text')
+        for w in (self.fg,self.bg,self.res): w.currentTextChanged.connect(self._style_edited)
+        self.logo.toggled.connect(self._style_edited)
+        self.select_mode('text'); self._refresh_presets()
+        if self.presets.load_error: self.status.setText(self.presets.load_error)
     def show_about(self):
         AboutDialog(self).exec()
     def update_preview(self):
@@ -138,7 +149,63 @@ class Studio(QWidget):
         self.generate.setText({'excel':'Select Excel & generate','scan':'Open image & scan'}.get(mode,'Generate QR'))
     def choose_logo(self):
         path,_=QFileDialog.getOpenFileName(self,'Choose logo','','Images (*.png *.jpg *.jpeg *.webp)')
-        if path: self.logo_path=path; self.logo.setChecked(True); self.invalidate(); self.status.setText('Custom logo selected')
+        if path: self.logo_path=path; self.logo.setChecked(True); self._style_edited(); self.invalidate(); self.status.setText('Custom logo selected')
+    def _refresh_presets(self, select=None):
+        self.preset.clear(); self.preset.addItem(DEFAULT_NAME, None)
+        for p in self.presets.presets: self.preset.addItem(p.name, p.name)
+        self.preset.setCurrentIndex(max(self.preset.findData(select), 0) if select else 0)
+        self._preset_changed = False; self._show_preset_state()
+    def _show_preset_state(self):
+        for i in range(self.preset.count()): self.preset.setItemText(i, self.preset.itemData(i) or DEFAULT_NAME)
+        i = self.preset.currentIndex()
+        if self._preset_changed: self.preset.setItemText(i, self.preset.itemText(i) + ' (changed)')
+        self.delete_preset.setEnabled(i > 0)
+    def _style_edited(self, *args):
+        if not self._applying_preset and not self._preset_changed:
+            self._preset_changed = True; self._show_preset_state()
+    def _matches(self, preset):
+        return (self.fg.currentText(), self.bg.currentText(), self.res.currentText(), self.logo.isChecked(), self.logo.isChecked() and self.logo_path is not None) == (preset.foreground, preset.background, str(preset.resolution), preset.center_logo, preset.logo_file is not None)
+    def pick_preset(self, index):
+        name = self.preset.itemData(index); preset = self.presets.get(name) if name else DEFAULT_PRESET
+        if preset is None: return
+        logo = self.presets.logo_path(preset); missing = preset.logo_file is not None and logo is None
+        self._applying_preset = True
+        try:
+            self.fg.setCurrentText(preset.foreground); self.bg.setCurrentText(preset.background); self.res.setCurrentText(str(preset.resolution))
+            self.logo_path = str(logo) if logo else None; self.logo.setChecked(preset.center_logo and not missing)
+        finally:
+            self._applying_preset = False
+        self._preset_changed = False; self._show_preset_state(); self.invalidate()
+        self.status.setText(f"Logo of preset '{preset.name}' is missing — Center logo turned off" if missing else f"Preset '{preset.name}' applied")
+    def save_style_preset(self):
+        dialog = QInputDialog(self); dialog.setWindowTitle('Save style preset'); dialog.setInputMode(QInputDialog.InputMode.TextInput)
+        dialog.setLabelText('Preset name (saves colors, resolution and logo only):'); dialog.setTextValue(self.preset.currentData() or '')
+        field = dialog.findChild(QLineEdit)
+        if field is not None: field.setMaxLength(MAX_NAME_LENGTH); field.setAccessibleName('Preset name')
+        if dialog.exec() != QDialog.DialogCode.Accepted: return
+        try:
+            name = clean_name(dialog.textValue()); existing = self.presets.get(name)
+            if existing is not None and QMessageBox.question(self, 'Replace preset', f"A preset named '{existing.name}' already exists. Replace it?", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes: return
+            preset = self.presets.save(name, self.fg.currentText(), self.bg.currentText(), int(self.res.currentText()), self.logo.isChecked(), self.logo_path, replace=existing is not None)
+        except PresetError as error:
+            QMessageBox.warning(self, 'Style preset', str(error)); return
+        except OSError:
+            QMessageBox.warning(self, 'Style preset', 'Could not save the preset. Check that the app data folder is writable.'); return
+        if preset.logo_file: self.logo_path = str(self.presets.logo_path(preset))
+        self._refresh_presets(select=preset.name); self.status.setText(f"Preset '{preset.name}' saved")
+    def delete_style_preset(self):
+        name = self.preset.currentData(); preset = self.presets.get(name) if name else None
+        if preset is None: return
+        if QMessageBox.question(self, 'Delete preset', f"Delete the style preset '{preset.name}'?", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes: return
+        stored = self.presets.logo_path(preset)
+        try:
+            self.presets.delete(preset.name)
+        except (PresetError, OSError):
+            QMessageBox.warning(self, 'Style preset', 'Could not delete the preset. Check that the app data folder is writable.'); return
+        if stored is not None and self.logo_path is not None and Path(self.logo_path) == stored:
+            self.logo_path = None; self._applying_preset = True; self.logo.setChecked(False); self._applying_preset = False; self.invalidate()
+        self._refresh_presets(); self._preset_changed = not self._matches(DEFAULT_PRESET); self._show_preset_state()
+        self.status.setText(f"Preset '{preset.name}' deleted")
     def run(self):
         try:
             m=self.mode
@@ -246,6 +313,7 @@ class Studio(QWidget):
 
 def main():
     app=QApplication(sys.argv)
+    app.setApplicationName('QR Studio')
     app.setStyle('Fusion')
     app.setStyleSheet("""
     QWidget { background:#0b1220; color:#e2e8f0; font-family:'Segoe UI'; font-size:13px; }

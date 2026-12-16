@@ -54,3 +54,9 @@
 
 - Added a compact About window, opened from the footer.
 - Added the developer logo to the About window.
+
+## v1.2.0
+
+- Added style presets: save the QR color, background, resolution and logo under a name and apply them with one click.
+- Presets are stored in `presets.json` in the app data folder; custom logos are copied as PNG. Field content is never stored.
+- Invalid preset files are renamed to `presets.json.bad` instead of being overwritten.

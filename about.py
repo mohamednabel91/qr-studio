@@ -41,8 +41,10 @@ FEATURES = (
     "PNG and SVG export, checked against the original content first.",
     "Scan QR codes from image files.",
     "Batch generation from an Excel workbook.",
+    "Save and reuse style presets.",
 )
 UPDATES = (
+    "Added style presets",
     "Added an About window",
     "Added the developer logo",
 )
