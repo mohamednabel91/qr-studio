@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml)
 
-**Create. Customize. Scan.** — v1.1.1
+**Create. Customize. Scan.** — v1.2.0
 
 A lightweight Python desktop toolkit for generating, customizing and scanning QR codes, with Excel batch processing and a command-line interface. Local generation and scanning work offline.
 
@@ -17,6 +17,15 @@ A lightweight Python desktop toolkit for generating, customizing and scanning QR
 - QR decoding from image files using OpenCV; no live camera mode.
 - Excel batch generation with generated, failed and skipped counts.
 - Interactive and direct CLI modes.
+
+## Style Presets (v1.2.0)
+
+Save the look you use every time and bring it back with one click. Set the colors, resolution and logo, then choose **Save…** next to **Style preset** and give it a name. Pick it from the list later to apply it; whatever you typed stays as it is.
+
+- A preset keeps the QR color, background, resolution, the Center logo setting and, when Center logo is on, a copy of the custom logo chosen with **+ Add Logo**.
+- A preset never keeps field content: no text, URL, Wi-Fi password, phone, email or any other value you typed.
+- Presets are stored in `presets.json` in the app data folder (`%APPDATA%\QR Studio` on Windows), with custom logos copied to its `logos` subfolder as PNG.
+- Up to 20 presets, with names of 1 to 40 characters. An unreadable file is renamed to `presets.json.bad` and the app starts with no presets.
 
 ## About Window (v1.1.1)
 
@@ -76,7 +85,7 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 python -m unittest discover -v
 ```
 
-44 automated tests passed for v1.1.1, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
+64 automated tests passed for v1.2.0, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
 
 ## Windows executable
 
@@ -87,6 +96,12 @@ On Windows, run `build_windows.bat` from the project folder. The build uses PyIn
 Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CLI remote logo downloads require network access and should use trusted URLs only; requests are not sandboxed. SVG contains an embedded PNG rather than vector modules. Social payload validation does not verify account existence.
 
 ## Version History
+
+### v1.2.0
+
+- Added style presets: save colors, resolution and logo under a name and reuse them
+- Presets never store field content
+- Added preset tests (64 tests in total)
 
 ### v1.1.1
 

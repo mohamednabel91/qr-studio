@@ -20,4 +20,4 @@ MAX_LOGO_BYTES = 5 * 1024 * 1024
 MAX_LOGO_PIXELS = 16_000_000
 
 # Version shown in the window title, footer and About window.
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.2.0"
