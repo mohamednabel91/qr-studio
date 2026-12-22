@@ -18,8 +18,13 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / "assets" / "mn-logo-dark.svg"
-# SHA-256 of the brand kit file this copy was taken from.
-LOGO_SHA256 = "9cbcac25d030d0cb334daacc16664a6bb1467fab06d7cb9cb689fa0acdfb4435"
+# SHA-256 of mn-mark-inverse.svg in brand kit v1.2, the file this copy was taken from.
+LOGO_SHA256 = "31396e7698bd9cba44420e9415a0487de9ee7d6ddabc41211b71ad546949401e"
+LINKS = (
+    ("GitHub", "https://github.com/mohamednabel91"),
+    ("LinkedIn", "https://www.linkedin.com/in/mohamed-nabel-abdeldayem-b80174a5/"),
+    ("Website", "https://mohamed-nabel.pages.dev/"),
+)
 
 if importlib.util.find_spec("PySide6") is None:
     gui = None
@@ -59,11 +64,13 @@ class AboutWindowTests(unittest.TestCase):
         self.addCleanup(dialog.close)
         texts = [label.text() for label in dialog.findChildren(gui.QLabel)]
         self.assertIn(f"Version {gui.APP_VERSION}", texts)
-        self.assertIn("•  Added the developer logo", texts)
+        self.assertIn("•  New mn logo from brand kit v1.2", texts)
         self.assertIn("Developed by Mohamed Nabel", texts)
         self.assertIn(about.ROLE, texts)
         self.assertIn("© 2026 Mohamed Nabel", texts)
         self.assertTrue(4 <= len(about.FEATURES) <= 6)
+        self.assertEqual(about.LINKS, LINKS)
+        self.assertNotIn("WhatsApp", dialog.link_buttons)
         opened = []
         with patch.object(
             about.QDesktopServices, "openUrl", lambda url: opened.append(url.toString())
@@ -84,8 +91,7 @@ class AboutWindowTests(unittest.TestCase):
         self.assertTrue(logo.isVisible())
         self.assertTrue(logo.renderer().isValid())
         self.assertEqual(logo.accessibleName(), "Mohamed Nabel logo")
-        self.assertEqual(logo.height(), 28)
-        self.assertGreaterEqual(logo.width(), 48)
+        self.assertEqual((logo.width(), logo.height()), (40, 40))
         name = next(
             label
             for label in dialog.findChildren(gui.QLabel)
