@@ -6,7 +6,7 @@
 
 A lightweight Python desktop toolkit for generating, customizing and scanning QR codes, with Excel batch processing and a command-line interface. Local generation and scanning work offline.
 
-![Desktop interface preview (Phase 2.3)](docs/desktop-preview.webp)
+![QR Studio desktop app (v1.2.0)](docs/desktop-preview.webp)
 
 ## Features
 
