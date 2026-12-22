@@ -60,3 +60,8 @@
 - Added style presets: save the QR color, background, resolution and logo under a name and apply them with one click.
 - Presets are stored in `presets.json` in the app data folder; custom logos are copied as PNG. Field content is never stored.
 - Invalid preset files are renamed to `presets.json.bad` instead of being overwritten.
+
+## v1.2.1
+
+- Replaced the developer logo in the About window with the mn mark from brand kit v1.2 (40 x 40 px).
+- Added the LinkedIn link to the About window: GitHub, LinkedIn, Website.

@@ -27,10 +27,10 @@ from config import APP_VERSION
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 APP_ICON = ASSETS / "icon.png"
-# The author's personal mark, copied unchanged from the brand kit.
-# QR Studio has one dark theme, so only the dark file is used.
+# The author's mn mark (brand kit v1.2, mn-mark-inverse.svg), copied unchanged.
+# QR Studio has one dark theme, so only the inverse (dark) file is used.
 DEVELOPER_LOGO = ASSETS / "mn-logo-dark.svg"
-DEVELOPER_LOGO_SIZE = QSize(51, 28)
+DEVELOPER_LOGO_SIZE = QSize(40, 40)
 
 AUTHOR = "Mohamed Nabel"
 ROLE = "Procurement & Operations Professional | Python Automation"
@@ -44,12 +44,13 @@ FEATURES = (
     "Save and reuse style presets.",
 )
 UPDATES = (
+    "New mn logo from brand kit v1.2",
+    "Added the LinkedIn link",
     "Added style presets",
-    "Added an About window",
-    "Added the developer logo",
 )
 LINKS = (
     ("GitHub", "https://github.com/mohamednabel91"),
+    ("LinkedIn", "https://www.linkedin.com/in/mohamed-nabel-abdeldayem-b80174a5/"),
     ("Website", "https://mohamed-nabel.pages.dev/"),
 )
 

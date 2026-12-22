@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml)
 
-**Create. Customize. Scan.** — v1.2.0
+**Create. Customize. Scan.** v1.2.1
 
 A lightweight Python desktop toolkit for generating, customizing and scanning QR codes, with Excel batch processing and a command-line interface. Local generation and scanning work offline.
 
@@ -17,6 +17,10 @@ A lightweight Python desktop toolkit for generating, customizing and scanning QR
 - QR decoding from image files using OpenCV; no live camera mode.
 - Excel batch generation with generated, failed and skipped counts.
 - Interactive and direct CLI modes.
+
+## About Brand Update (v1.2.1)
+
+The About window now uses the new mn logo from the author's brand kit v1.2 (the light-on-dark mark, since QR Studio has one dark theme), shown at 40 × 40 px. The developer card has three links in this order: GitHub, LinkedIn and Website. LinkedIn was missing before. Nothing else in the app changed.
 
 ## Style Presets (v1.2.0)
 
@@ -85,7 +89,7 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 python -m unittest discover -v
 ```
 
-64 automated tests passed for v1.2.0, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
+65 automated tests passed for v1.2.1, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
 
 ## Windows executable
 
@@ -96,6 +100,12 @@ On Windows, run `build_windows.bat` from the project folder. The build uses PyIn
 Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CLI remote logo downloads require network access and should use trusted URLs only; requests are not sandboxed. SVG contains an embedded PNG rather than vector modules. Social payload validation does not verify account existence.
 
 ## Version History
+
+### v1.2.1
+
+- New mn logo (brand kit v1.2) in the About window
+- Added the LinkedIn link to the About window, between GitHub and Website
+- About tests check the logo file and the three links (65 tests in total)
 
 ### v1.2.0
 
