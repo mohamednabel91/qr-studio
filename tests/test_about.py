@@ -18,8 +18,9 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / "assets" / "mn-logo-dark.svg"
-# SHA-256 of mn-mark-inverse.svg in brand kit v1.2, the file this copy was taken from.
-LOGO_SHA256 = "31396e7698bd9cba44420e9415a0487de9ee7d6ddabc41211b71ad546949401e"
+# SHA-256 of mn-mark-inverse.svg in brand kit v1.2 with LF line endings, so the
+# check gives the same result on a Windows (CRLF) or Linux (LF) checkout.
+LOGO_SHA256 = "4cb33ae6998d29b85b7ee05f18c596185808abfd68b70e314262ed92d4ab7f13"
 LINKS = (
     ("GitHub", "https://github.com/mohamednabel91"),
     ("LinkedIn", "https://www.linkedin.com/in/mohamed-nabel-abdeldayem-b80174a5/"),
@@ -36,7 +37,8 @@ else:
 
 class LogoFileTests(unittest.TestCase):
     def test_logo_matches_brand_kit(self):
-        self.assertEqual(hashlib.sha256(LOGO.read_bytes()).hexdigest(), LOGO_SHA256)
+        data = LOGO.read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(hashlib.sha256(data).hexdigest(), LOGO_SHA256)
 
     def test_windows_build_bundles_assets(self):
         script = (ROOT / "build_windows.bat").read_text(encoding="utf-8")
