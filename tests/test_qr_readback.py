@@ -121,12 +121,13 @@ class DesktopExportTests(unittest.TestCase):
     def test_export_checks_original_pixels_before_dialog_for_both_formats(self):
         def select(*args):
             check.assert_called_once_with(image, "  Demo  ")
-            return str(base), selected
+            return str(base), filters[suffix]
 
+        filters = {".png": "PNG (*.png)", ".svg": "SVG (*.svg)"}
         image = self.studio.image
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder) / "qr"
-            for suffix, selected in ((".png", "PNG (*.png)"), (".svg", "SVG (*.svg)")):
+            for suffix in filters:
                 with (
                     self.subTest(suffix=suffix),
                     patch.object(

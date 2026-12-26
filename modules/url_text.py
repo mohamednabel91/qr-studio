@@ -10,8 +10,10 @@
 """Single text or URL QR workflow."""
 
 from pathlib import Path
+
 from core.generator import generate_qr
 from core.logo_manager import resolve_single_logo
+
 
 def handle_single_qr(output_dir: Path, custom_logo_arg: Path | None = None) -> None:
     """Handle single qr."""

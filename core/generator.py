@@ -9,16 +9,24 @@
 
 """Shared QR rendering and PNG output."""
 
-from uuid import uuid4
-from core.validators import require_text
 from pathlib import Path
+from uuid import uuid4
 
-from PIL import Image
 import qrcode
+from PIL import Image
 
 from core.exporter import sanitize_filename
+from core.validators import require_text
 
-def render_qr(data: str, logo_img: Image.Image | None = None, *, foreground="black", background="white", resolution=None) -> Image.Image:
+
+def render_qr(
+    data: str,
+    logo_img: Image.Image | None = None,
+    *,
+    foreground="black",
+    background="white",
+    resolution=None,
+) -> Image.Image:
     """Render in memory for both CLI and desktop preview."""
     require_text(data)
     qr = qrcode.QRCode(
@@ -45,8 +53,14 @@ def render_qr(data: str, logo_img: Image.Image | None = None, *, foreground="bla
             background,
         )
         mask = resized_logo if resized_logo.mode == "RGBA" else None
-        logo_with_border.paste(resized_logo, ((logo_size - resized_logo.width) // 2 + padding,
-                               (logo_size - resized_logo.height) // 2 + padding), mask)
+        logo_with_border.paste(
+            resized_logo,
+            (
+                (logo_size - resized_logo.width) // 2 + padding,
+                (logo_size - resized_logo.height) // 2 + padding,
+            ),
+            mask,
+        )
 
         border_width, border_height = logo_with_border.size
         pos = (
@@ -62,7 +76,12 @@ def render_qr(data: str, logo_img: Image.Image | None = None, *, foreground="bla
     return qr_img
 
 
-def generate_qr(data: str, output_dir: Path, logo_img: Image.Image | None = None, filename_prefix: str = "qrcode") -> Path:
+def generate_qr(
+    data: str,
+    output_dir: Path,
+    logo_img: Image.Image | None = None,
+    filename_prefix: str = "qrcode",
+) -> Path:
     qr_img = render_qr(data, logo_img)
     output_dir.mkdir(parents=True, exist_ok=True)
     # Random identifiers avoid exposing a deterministic hash of sensitive data.

@@ -33,7 +33,9 @@ def validate_phone(value: str) -> str:
 def validate_email(value: str) -> str:
     """Check basic email syntax, not mailbox existence."""
     value = value.strip()
-    if not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=_`{|}~^-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", value):
+    if not re.fullmatch(
+        r"[A-Za-z0-9.!#$%&'*+/=_`{|}~^-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", value
+    ):
         raise ValueError("Invalid email address.")
     return value
 
@@ -43,9 +45,14 @@ def validate_social(value: str, domain: str) -> str:
     value = require_text(value).strip()
     if "://" in value:
         parsed = urlsplit(value)
-        if (parsed.scheme not in {"http", "https"} or parsed.hostname not in {domain, "www." + domain}
-                or parsed.username or parsed.password or not parsed.path.strip("/")
-                or any(c.isspace() for c in value)):
+        if (
+            parsed.scheme not in {"http", "https"}
+            or parsed.hostname not in {domain, "www." + domain}
+            or parsed.username
+            or parsed.password
+            or not parsed.path.strip("/")
+            or any(c.isspace() for c in value)
+        ):
             raise ValueError("Enter a valid platform URL.")
     elif not re.fullmatch(r"@?[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*/?", value):
         raise ValueError("Invalid profile or repository path.")

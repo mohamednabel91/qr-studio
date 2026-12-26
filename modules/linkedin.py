@@ -9,11 +9,13 @@
 
 """Linkedin payload construction and CLI handler."""
 
-from urllib.parse import urlparse
-from core.validators import validate_social
 from pathlib import Path
+from urllib.parse import urlparse
+
 from core.generator import generate_qr
 from core.logo_manager import build_builtin_icon
+from core.validators import validate_social
+
 
 def build_linkedin_payload(slug_or_url: str) -> tuple[str, str]:
     """Build the QR payload independently of the command line."""
@@ -33,7 +35,9 @@ def build_linkedin_payload(slug_or_url: str) -> tuple[str, str]:
 
 def handle_linkedin_qr(output_dir: Path) -> None:
     """Handle linkedin qr."""
-    slug_or_url = input("LinkedIn profile/company slug or full URL (e.g. in/username): ").strip()
+    slug_or_url = input(
+        "LinkedIn profile/company slug or full URL (e.g. in/username): "
+    ).strip()
     if not slug_or_url:
         print("LinkedIn profile or URL cannot be empty.")
         return

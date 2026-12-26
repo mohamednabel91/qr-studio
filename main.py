@@ -11,19 +11,20 @@
 
 import argparse
 import sys
-from cli import run_cli
 from pathlib import Path
+
+from cli import run_cli
 from config import DEFAULT_OUTPUT_DIR
 from core.generator import generate_qr
 from core.logo_manager import resolve_single_logo
-from modules.url_text import handle_single_qr
 from modules.batch_excel import handle_batch_excel
-from modules.wifi import handle_wifi_qr
-from modules.whatsapp import handle_whatsapp_qr
 from modules.email import handle_email_qr
 from modules.github import handle_github_qr
 from modules.linkedin import handle_linkedin_qr
+from modules.url_text import handle_single_qr
 from modules.vcard import handle_vcard_qr
+from modules.whatsapp import handle_whatsapp_qr
+from modules.wifi import handle_wifi_qr
 
 
 def parse_args() -> argparse.Namespace:
@@ -81,7 +82,9 @@ def main() -> int | None:
             print("Please enter a valid link.")
             return
         logo = resolve_single_logo(args.logo, interactive=False)
-        saved = generate_qr(cleaned, args.output, logo_img=logo, filename_prefix="single_qr")
+        saved = generate_qr(
+            cleaned, args.output, logo_img=logo, filename_prefix="single_qr"
+        )
         print(f"Saved: {saved}")
         return
 

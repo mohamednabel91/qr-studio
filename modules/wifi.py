@@ -9,14 +9,16 @@
 
 """Wifi payload construction and CLI handler."""
 
-from pathlib import Path
 from getpass import getpass
-from core.validators import require_text
+from pathlib import Path
+
 from core.generator import generate_qr
 from core.logo_manager import build_builtin_icon
+from core.validators import require_text
+
 
 def _escape_wifi_field(value: str) -> str:
-    """ escape wifi field."""
+    """escape wifi field."""
     return (
         value.replace("\\", "\\\\")
         .replace(";", "\\;")
@@ -25,7 +27,9 @@ def _escape_wifi_field(value: str) -> str:
     )
 
 
-def build_wifi_payload(ssid: str, security: str, password: str, hidden_flag: str) -> str:
+def build_wifi_payload(
+    ssid: str, security: str, password: str, hidden_flag: str
+) -> str:
     """Build the QR payload independently of the command line."""
     require_text(ssid)
     if security not in {"WPA", "WEP", "nopass"}:
@@ -51,7 +55,10 @@ def handle_wifi_qr(output_dir: Path) -> None:
     if not ssid:
         print("SSID cannot be empty.")
         return
-    security = input("Security type [WPA / WEP / nopass] (default: WPA): ").strip().upper() or "WPA"
+    security = (
+        input("Security type [WPA / WEP / nopass] (default: WPA): ").strip().upper()
+        or "WPA"
+    )
     if security not in {"WPA", "WEP", "NOPASS"}:
         raise ValueError("Unsupported Wi-Fi security type.")
     if security == "NOPASS":

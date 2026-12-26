@@ -9,11 +9,13 @@
 
 """Email payload construction and CLI handler."""
 
-from urllib.parse import quote
-from core.validators import validate_email
 from pathlib import Path
+from urllib.parse import quote
+
 from core.generator import generate_qr
 from core.logo_manager import build_builtin_icon
+from core.validators import validate_email
+
 
 def build_email_payload(recipient: str, subject: str = "", body: str = "") -> str:
     """Build the QR payload independently of the command line."""

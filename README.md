@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/mohamednabel91/qr-studio/actions/workflows/tests.yml)
 
-**Create. Customize. Scan.** v1.2.1
+**Create. Customize. Scan.** v1.2.2
 
 A lightweight Python desktop toolkit for generating, customizing and scanning QR codes, with Excel batch processing and a command-line interface. Local generation and scanning work offline.
 
@@ -17,6 +17,10 @@ A lightweight Python desktop toolkit for generating, customizing and scanning QR
 - QR decoding from image files using OpenCV; no live camera mode.
 - Excel batch generation with generated, failed and skipped counts.
 - Interactive and direct CLI modes.
+
+## Code Cleanup (v1.2.2)
+
+This release changes how the code is written, not what the app does. Every Python file now follows one Ruff format, and the lint warnings are fixed. GitHub Actions runs the same Ruff checks before the tests, so a change that breaks them fails early. QR content, exported files, CLI commands and Excel batch results are the same as in v1.2.1.
 
 ## About Brand Update (v1.2.1)
 
@@ -86,10 +90,12 @@ Use `examples/QR_Batch_Test.xlsx` in Batch Excel and choose an output directory.
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-dev.txt
+ruff check .
+ruff format --check .
 python -m unittest discover -v
 ```
 
-65 automated tests passed for v1.2.1, including a 1,080-case read-back matrix. The author also completed manual checks on the Windows build. Readability is not guaranteed for every color combination, logo or camera.
+65 automated tests passed for v1.2.2. A separate 1,080-case read-back matrix passed for v1.1.0, and the author completed manual checks on the v1.2.1 Windows build. Readability is not guaranteed for every color combination, logo or camera.
 
 ## Windows executable
 
@@ -100,6 +106,10 @@ On Windows, run `build_windows.bat` from the project folder. The build uses PyIn
 Wi-Fi QR codes contain network credentials. Do not share sensitive QR images. CLI remote logo downloads require network access and should use trusted URLs only; requests are not sandboxed. SVG contains an embedded PNG rather than vector modules. Social payload validation does not verify account existence.
 
 ## Version History
+
+### v1.2.2
+
+- Code cleanup with Ruff and a lint step in GitHub Actions; no change in features (65 tests in total)
 
 ### v1.2.1
 

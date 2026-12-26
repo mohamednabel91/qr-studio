@@ -8,16 +8,19 @@
 # =============================================================================
 
 """Exercise invalid inputs and output reliability."""
-import unittest
+
 import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
+
 from PIL import Image
+
 from core.generator import generate_qr
-from core.logo_manager import fetch_logo_from_url, checked_logo
+from core.logo_manager import checked_logo, fetch_logo_from_url
 from core.validators import validate_email, validate_phone, validate_social
-from modules.wifi import build_wifi_payload
 from modules.vcard import build_vcard_payload
+from modules.wifi import build_wifi_payload
 
 
 class ValidationTests(unittest.TestCase):
@@ -53,21 +56,25 @@ class ValidationTests(unittest.TestCase):
             self.assertTrue(a.exists() and b.exists())
 
     def test_empty(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with self.assertRaises(ValueError):
-                generate_qr(" ", Path(directory))
+        with tempfile.TemporaryDirectory() as directory, self.assertRaises(ValueError):
+            generate_qr(" ", Path(directory))
 
     def test_logo_scheme(self):
         with self.assertRaises(ValueError):
             fetch_logo_from_url("file:///example.png")
 
     def test_logo_limit(self):
-        with patch("core.logo_manager.MAX_LOGO_PIXELS", 10):
-            with self.assertRaises(ValueError):
-                checked_logo(Image.new("RGB", (4, 4)))
+        with (
+            patch("core.logo_manager.MAX_LOGO_PIXELS", 10),
+            self.assertRaises(ValueError),
+        ):
+            checked_logo(Image.new("RGB", (4, 4)))
 
     def test_download_limit(self):
-        with patch("core.logo_manager.MAX_LOGO_BYTES", 4), patch("core.logo_manager.urlopen") as request:
+        with (
+            patch("core.logo_manager.MAX_LOGO_BYTES", 4),
+            patch("core.logo_manager.urlopen") as request,
+        ):
             request.return_value.__enter__.return_value.read.return_value = b"12345"
             with self.assertRaises(ValueError):
                 fetch_logo_from_url("https://example.com/logo.png")

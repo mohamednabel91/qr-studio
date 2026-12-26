@@ -11,6 +11,7 @@
 
 import re
 
+
 def sanitize_filename(name: str) -> str:
     """Sanitize filename."""
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", name.strip()).strip("._")

@@ -10,21 +10,27 @@
 """Vcard payload construction and CLI handler."""
 
 from pathlib import Path
-from core.validators import require_text, validate_email, validate_phone
+
 from core.generator import generate_qr
 from core.logo_manager import build_builtin_icon
+from core.validators import require_text, validate_email, validate_phone
+
 
 def _escape_vcard_value(value: str) -> str:
-    """ escape vcard value."""
+    """escape vcard value."""
     return (
-        value.replace("\r\n", "\n").replace("\r", "\n").replace("\\", "\\\\")
+        value.replace("\r\n", "\n")
+        .replace("\r", "\n")
+        .replace("\\", "\\\\")
         .replace(";", "\\;")
         .replace(",", "\\,")
         .replace("\n", "\\n")
     )
 
 
-def build_vcard_payload(full_name: str, phone: str = "", email: str = "", company: str = "") -> str:
+def build_vcard_payload(
+    full_name: str, phone: str = "", email: str = "", company: str = ""
+) -> str:
     """Build the QR payload independently of the command line."""
     require_text(full_name)
     if email:

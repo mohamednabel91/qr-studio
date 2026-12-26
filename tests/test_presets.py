@@ -59,12 +59,22 @@ class PresetStoreTests(unittest.TestCase):
         self.assertEqual(data["version"], 1)
         self.assertEqual(
             data["presets"],
-            [{"name": "Company", "foreground": "Navy", "background": "Ivory",
-              "resolution": 2048, "center_logo": True, "logo_file": None}],
+            [
+                {
+                    "name": "Company",
+                    "foreground": "Navy",
+                    "background": "Ivory",
+                    "resolution": 2048,
+                    "center_logo": True,
+                    "logo_file": None,
+                }
+            ],
         )
         loaded = self.reload().presets
         self.assertEqual(len(loaded), 1)
-        self.assertEqual(loaded[0], presets.Preset("Company", "Navy", "Ivory", 2048, True, None))
+        self.assertEqual(
+            loaded[0], presets.Preset("Company", "Navy", "Ivory", 2048, True, None)
+        )
 
     def test_replace_needs_flag(self):
         self.store.save("Company", "Navy", "White", 1024, False)
@@ -72,7 +82,10 @@ class PresetStoreTests(unittest.TestCase):
             self.store.save("COMPANY", "Purple", "White", 1024, False)
         self.store.save("COMPANY", "Purple", "White", 512, False, replace=True)
         loaded = self.reload().presets
-        self.assertEqual([(p.name, p.foreground, p.resolution) for p in loaded], [("COMPANY", "Purple", 512)])
+        self.assertEqual(
+            [(p.name, p.foreground, p.resolution) for p in loaded],
+            [("COMPANY", "Purple", 512)],
+        )
 
     def test_delete(self):
         self.store.save("One", "Navy", "White", 1024, False)
@@ -98,9 +111,13 @@ class PresetStoreTests(unittest.TestCase):
         self.assertEqual(len(self.reload().presets), 2)
 
     def test_invalid_style_rejected(self):
-        for args in (("Red", "White", 1024, False), ("Black", "Black", 1024, False),
-                     ("Black", "White", 1000, False), ("Black", "White", "1024", False),
-                     ("Black", "White", 1024, 1)):
+        for args in (
+            ("Red", "White", 1024, False),
+            ("Black", "Black", 1024, False),
+            ("Black", "White", 1000, False),
+            ("Black", "White", "1024", False),
+            ("Black", "White", 1024, 1),
+        ):
             with self.subTest(args=args), self.assertRaises(PresetError):
                 self.store.save("Bad", *args)
         self.assertFalse((self.folder / "presets.json").exists())
@@ -110,17 +127,38 @@ class PresetStoreTests(unittest.TestCase):
         (self.folder / "presets.json").write_text(text, encoding="utf-8")
 
     def test_corrupt_file_renamed_to_bad(self):
-        valid = {"name": "A", "foreground": "Black", "background": "White",
-                 "resolution": 1024, "center_logo": False, "logo_file": None}
+        valid = {
+            "name": "A",
+            "foreground": "Black",
+            "background": "White",
+            "resolution": 1024,
+            "center_logo": False,
+            "logo_file": None,
+        }
         cases = {
             "not json": "{nope",
             "wrong version": json.dumps({"version": 2, "presets": []}),
-            "bad color": json.dumps({"version": 1, "presets": [dict(valid, foreground="Red")]}),
-            "bad resolution": json.dumps({"version": 1, "presets": [dict(valid, resolution=999)]}),
-            "duplicate": json.dumps({"version": 1, "presets": [valid, dict(valid, name="a")]}),
-            "path logo": json.dumps({"version": 1, "presets": [dict(valid, logo_file="../x.png")]}),
-            "extra key": json.dumps({"version": 1, "presets": [dict(valid, text="secret")]}),
-            "too many": json.dumps({"version": 1, "presets": [dict(valid, name=f"P{i}") for i in range(21)]}),
+            "bad color": json.dumps(
+                {"version": 1, "presets": [dict(valid, foreground="Red")]}
+            ),
+            "bad resolution": json.dumps(
+                {"version": 1, "presets": [dict(valid, resolution=999)]}
+            ),
+            "duplicate": json.dumps(
+                {"version": 1, "presets": [valid, dict(valid, name="a")]}
+            ),
+            "path logo": json.dumps(
+                {"version": 1, "presets": [dict(valid, logo_file="../x.png")]}
+            ),
+            "extra key": json.dumps(
+                {"version": 1, "presets": [dict(valid, text="secret")]}
+            ),
+            "too many": json.dumps(
+                {
+                    "version": 1,
+                    "presets": [dict(valid, name=f"P{i}") for i in range(21)],
+                }
+            ),
         }
         for label, text in cases.items():
             with self.subTest(label):
@@ -130,16 +168,23 @@ class PresetStoreTests(unittest.TestCase):
                 self.assertEqual(store.presets, [])
                 self.assertIn("presets.json.bad", store.load_error)
                 self.assertFalse((self.folder / "presets.json").exists())
-                self.assertEqual((self.folder / "presets.json.bad").read_text(encoding="utf-8"), text)
+                self.assertEqual(
+                    (self.folder / "presets.json.bad").read_text(encoding="utf-8"), text
+                )
 
     def test_safe_write_keeps_old_file_on_failure(self):
         self.store.save("Keep", "Navy", "White", 1024, False)
         before = (self.folder / "presets.json").read_bytes()
-        with patch("core.presets.os.replace", side_effect=OSError("disk full")), self.assertRaises(OSError):
+        with (
+            patch("core.presets.os.replace", side_effect=OSError("disk full")),
+            self.assertRaises(OSError),
+        ):
             self.store.save("New", "Black", "White", 1024, False)
         self.assertEqual((self.folder / "presets.json").read_bytes(), before)
         self.assertEqual([p.name for p in self.store.presets], ["Keep"])
-        self.assertEqual([f.name for f in self.folder.iterdir() if f.is_file()], ["presets.json"])
+        self.assertEqual(
+            [f.name for f in self.folder.iterdir() if f.is_file()], ["presets.json"]
+        )
 
     def test_logo_copied_and_deleted_with_preset(self):
         source = make_logo(self.root)
@@ -159,7 +204,9 @@ class PresetStoreTests(unittest.TestCase):
         self.assertFalse(stored.exists())
 
     def test_logo_saved_only_when_center_logo_on(self):
-        preset = self.store.save("No logo", "Black", "White", 1024, False, make_logo(self.root))
+        preset = self.store.save(
+            "No logo", "Black", "White", 1024, False, make_logo(self.root)
+        )
         self.assertIsNone(preset.logo_file)
         self.assertFalse((self.folder / "logos").exists())
 
@@ -177,12 +224,17 @@ class PresetStoreTests(unittest.TestCase):
         broken.write_bytes(b"not an image")
         with self.assertRaises(PresetError):
             self.store.save("Broken", "Black", "White", 1024, True, broken)
-        with patch("core.logo_manager.MAX_LOGO_PIXELS", 10), self.assertRaises(PresetError):
+        with (
+            patch("core.logo_manager.MAX_LOGO_PIXELS", 10),
+            self.assertRaises(PresetError),
+        ):
             self.store.save("Large", "Black", "White", 1024, True, make_logo(self.root))
         self.assertEqual(self.store.presets, [])
 
     def test_missing_logo_returns_none(self):
-        preset = self.store.save("Logo", "Black", "White", 1024, True, make_logo(self.root))
+        preset = self.store.save(
+            "Logo", "Black", "White", 1024, True, make_logo(self.root)
+        )
         (self.folder / "logos" / preset.logo_file).unlink()
         store = self.reload()
         self.assertIsNone(store.load_error)
@@ -205,14 +257,27 @@ class PresetWindowTests(unittest.TestCase):
 
     def options(self):
         s = self.studio
-        return s.fg.currentText(), s.bg.currentText(), s.res.currentText(), s.logo.isChecked()
+        return (
+            s.fg.currentText(),
+            s.bg.currentText(),
+            s.res.currentText(),
+            s.logo.isChecked(),
+        )
 
     def save_as(self, name, replace=True):
-        answer = gui.QMessageBox.StandardButton.Yes if replace else gui.QMessageBox.StandardButton.No
-        with patch.object(gui.QInputDialog, "exec", return_value=gui.QDialog.DialogCode.Accepted), \
-                patch.object(gui.QInputDialog, "textValue", return_value=name), \
-                patch.object(gui.QMessageBox, "question", return_value=answer), \
-                patch.object(gui.QMessageBox, "warning") as warning:
+        answer = (
+            gui.QMessageBox.StandardButton.Yes
+            if replace
+            else gui.QMessageBox.StandardButton.No
+        )
+        with (
+            patch.object(
+                gui.QInputDialog, "exec", return_value=gui.QDialog.DialogCode.Accepted
+            ),
+            patch.object(gui.QInputDialog, "textValue", return_value=name),
+            patch.object(gui.QMessageBox, "question", return_value=answer),
+            patch.object(gui.QMessageBox, "warning") as warning,
+        ):
             self.studio.save_preset.click()
         warning.assert_not_called()
 
@@ -224,7 +289,10 @@ class PresetWindowTests(unittest.TestCase):
 
     def test_picking_preset_sets_four_options(self):
         s = self.studio
-        s.fg.setCurrentText("DarkRed"); s.bg.setCurrentText("LightCyan"); s.res.setCurrentText("2048"); s.logo.setChecked(True)
+        s.fg.setCurrentText("DarkRed")
+        s.bg.setCurrentText("LightCyan")
+        s.res.setCurrentText("2048")
+        s.logo.setChecked(True)
         self.save_as("Brand")
         self.assertEqual(s.preset.currentText(), "Brand")
         self.pick("Default")
@@ -259,7 +327,9 @@ class PresetWindowTests(unittest.TestCase):
         self.assertFalse(s.delete_preset.isEnabled())
         self.save_as("Brand")
         self.assertTrue(s.delete_preset.isEnabled())
-        with patch.object(gui.QMessageBox, "question", return_value=gui.QMessageBox.StandardButton.Yes):
+        with patch.object(
+            gui.QMessageBox, "question", return_value=gui.QMessageBox.StandardButton.Yes
+        ):
             s.delete_preset.click()
         self.assertEqual(s.preset.count(), 1)
         self.assertFalse(s.delete_preset.isEnabled())
@@ -272,7 +342,8 @@ class PresetWindowTests(unittest.TestCase):
 
     def test_missing_logo_turns_center_logo_off(self):
         s = self.studio
-        s.logo_path = str(make_logo(self.root)); s.logo.setChecked(True)
+        s.logo_path = str(make_logo(self.root))
+        s.logo.setChecked(True)
         self.save_as("Logo")
         for file in (self.folder / "logos").iterdir():
             file.unlink()
@@ -284,7 +355,8 @@ class PresetWindowTests(unittest.TestCase):
 
     def test_preset_file_never_contains_field_content(self):
         s = self.studio
-        s.logo_path = str(make_logo(self.root)); s.logo.setChecked(True)
+        s.logo_path = str(make_logo(self.root))
+        s.logo.setChecked(True)
         for number, mode in enumerate(gui.FIELDS):
             s.select_mode(mode)
             for field in s.inputs:

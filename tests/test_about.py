@@ -66,7 +66,7 @@ class AboutWindowTests(unittest.TestCase):
         self.addCleanup(dialog.close)
         texts = [label.text() for label in dialog.findChildren(gui.QLabel)]
         self.assertIn(f"Version {gui.APP_VERSION}", texts)
-        self.assertIn("•  New mn logo from brand kit v1.2", texts)
+        self.assertIn("•  Code cleanup, no feature changes", texts)
         self.assertIn("Developed by Mohamed Nabel", texts)
         self.assertIn(about.ROLE, texts)
         self.assertIn("© 2026 Mohamed Nabel", texts)
