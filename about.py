@@ -43,11 +43,7 @@ FEATURES = (
     "Batch generation from an Excel workbook.",
     "Save and reuse style presets.",
 )
-UPDATES = (
-    "New mn logo from brand kit v1.2",
-    "Added the LinkedIn link",
-    "Added style presets",
-)
+UPDATES = ("Code cleanup, no feature changes",)
 LINKS = (
     ("GitHub", "https://github.com/mohamednabel91"),
     ("LinkedIn", "https://www.linkedin.com/in/mohamed-nabel-abdeldayem-b80174a5/"),

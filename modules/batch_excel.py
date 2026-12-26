@@ -9,12 +9,15 @@
 
 """Excel batch QR workflow."""
 
+from pathlib import Path
+
 import openpyxl
+
 from config import BASE_DIR
 from core.exporter import sanitize_filename
-from pathlib import Path
 from core.generator import generate_qr
 from core.logo_manager import build_builtin_icon
+
 
 def handle_batch_excel(output_dir: Path) -> None:
     """Handle batch excel."""
@@ -45,14 +48,27 @@ def generate_batch(excel_path: Path, output_dir: Path) -> tuple[int, int, int]:
         logo = build_builtin_icon("excel")
         for idx, row in enumerate(wb.active.iter_rows(values_only=True), start=1):
             data = str(row[0]).strip() if row and row[0] is not None else ""
-            if idx == 1 and data.lower() in {"link", "url", "data", "text", "qr", "value"}:
+            if idx == 1 and data.lower() in {
+                "link",
+                "url",
+                "data",
+                "text",
+                "qr",
+                "value",
+            }:
                 continue
             if not data:
                 skipped += 1
                 continue
-            name = str(row[1]).strip() if len(row) > 1 and row[1] is not None else f"row_{idx}"
+            name = (
+                str(row[1]).strip()
+                if len(row) > 1 and row[1] is not None
+                else f"row_{idx}"
+            )
             try:
-                saved = generate_qr(data, batch_dir, logo_img=logo, filename_prefix=name)
+                saved = generate_qr(
+                    data, batch_dir, logo_img=logo, filename_prefix=name
+                )
             except Exception as exc:
                 failed += 1
                 print(f"Row {idx}: {type(exc).__name__}")

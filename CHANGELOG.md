@@ -65,3 +65,9 @@
 
 - Replaced the developer logo in the About window with the mn mark from brand kit v1.2 (40 x 40 px).
 - Added the LinkedIn link to the About window: GitHub, LinkedIn, Website.
+
+## v1.2.2
+
+- Formatted all Python files with Ruff and fixed the lint warnings. The app works the same as v1.2.1.
+- Added the Ruff settings in `pyproject.toml` and pinned `ruff==0.17.8` in `requirements-dev.txt`.
+- Added a lint step to the GitHub Actions workflow, before the tests.

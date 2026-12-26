@@ -38,7 +38,14 @@ MAX_PRESETS = 20
 MAX_NAME_LENGTH = 40
 DEFAULT_NAME = "Default"
 _LOGO_FILE = re.compile(r"[a-z0-9_-]{1,48}\.png")
-_PRESET_KEYS = {"name", "foreground", "background", "resolution", "center_logo", "logo_file"}
+_PRESET_KEYS = {
+    "name",
+    "foreground",
+    "background",
+    "resolution",
+    "center_logo",
+    "logo_file",
+}
 
 
 class PresetError(ValueError):
@@ -99,9 +106,16 @@ def _parse(data) -> list[Preset]:
             raise PresetError("Invalid preset name.")
         if name.casefold() in names:
             raise PresetError("Duplicate preset name.")
-        _check_style(item["foreground"], item["background"], item["resolution"], item["center_logo"])
+        _check_style(
+            item["foreground"],
+            item["background"],
+            item["resolution"],
+            item["center_logo"],
+        )
         logo = item["logo_file"]
-        if logo is not None and (not isinstance(logo, str) or not _LOGO_FILE.fullmatch(logo) or logo in logos):
+        if logo is not None and (
+            not isinstance(logo, str) or not _LOGO_FILE.fullmatch(logo) or logo in logos
+        ):
             raise PresetError("Invalid logo file name.")
         names.add(name.casefold())
         if logo is not None:
@@ -112,7 +126,9 @@ def _parse(data) -> list[Preset]:
 
 def _write_atomic(target: Path, data: bytes) -> None:
     """Write to a temporary file in the same folder, then replace the target."""
-    fd, temp = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".tmp")
+    fd, temp = tempfile.mkstemp(
+        dir=target.parent, prefix=f".{target.name}.", suffix=".tmp"
+    )
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
@@ -153,7 +169,17 @@ class PresetStore:
         path = self.logo_folder / preset.logo_file
         return path if path.is_file() else None
 
-    def save(self, name, foreground, background, resolution, center_logo, logo_source=None, *, replace=False) -> Preset:
+    def save(
+        self,
+        name,
+        foreground,
+        background,
+        resolution,
+        center_logo,
+        logo_source=None,
+        *,
+        replace=False,
+    ) -> Preset:
         """Save the style under ``name`` and return the stored preset.
 
         ``logo_source`` is the custom logo chosen in the window, if any. It is
@@ -166,7 +192,9 @@ class PresetStore:
         if old is not None and not replace:
             raise PresetError(f"A preset named '{old.name}' already exists.")
         if old is None and len(self._presets) >= MAX_PRESETS:
-            raise PresetError(f"You can keep at most {MAX_PRESETS} presets. Delete one first.")
+            raise PresetError(
+                f"You can keep at most {MAX_PRESETS} presets. Delete one first."
+            )
 
         logo_file, written = None, None
         if logo_source is not None and center_logo:
@@ -175,14 +203,18 @@ class PresetStore:
                     logo = checked_logo(img)
             except (OSError, ValueError, Image.DecompressionBombError) as error:
                 raise PresetError(f"Could not read the logo image: {error}") from error
-            logo_file = old.logo_file if old and old.logo_file else self._new_logo_file(name)
+            logo_file = (
+                old.logo_file if old and old.logo_file else self._new_logo_file(name)
+            )
             self.logo_folder.mkdir(parents=True, exist_ok=True)
             target = self.logo_folder / logo_file
             existed = target.exists()
             _write_atomic(target, _png_bytes(logo))
             written = None if existed else target
 
-        preset = Preset(name, foreground, background, resolution, center_logo, logo_file)
+        preset = Preset(
+            name, foreground, background, resolution, center_logo, logo_file
+        )
         presets = [preset if p is old else p for p in self._presets]
         if old is None:
             presets.append(preset)
@@ -222,14 +254,20 @@ class PresetStore:
             bad = self.path.with_name(FILE_NAME + BAD_SUFFIX)
             try:
                 os.replace(self.path, bad)
-                self.load_error = f"The style presets file was invalid and was renamed to {bad.name}."
+                self.load_error = (
+                    f"The style presets file was invalid and was renamed to {bad.name}."
+                )
             except OSError:
-                self.load_error = "The style presets file is invalid and could not be renamed."
+                self.load_error = (
+                    "The style presets file is invalid and could not be renamed."
+                )
             return []
 
     def _write(self, presets: list[Preset]) -> None:
         if self.load_error and self.path.exists():
-            raise PresetError("The presets file could not be read, so it was not overwritten.")
+            raise PresetError(
+                "The presets file could not be read, so it was not overwritten."
+            )
         self.folder.mkdir(parents=True, exist_ok=True)
         data = {"version": FORMAT_VERSION, "presets": [asdict(p) for p in presets]}
         _write_atomic(self.path, (json.dumps(data, indent=2) + "\n").encode("utf-8"))

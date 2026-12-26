@@ -9,11 +9,13 @@
 
 """Whatsapp payload construction and CLI handler."""
 
-from core.validators import validate_phone
-from urllib.parse import quote
 from pathlib import Path
+from urllib.parse import quote
+
 from core.generator import generate_qr
 from core.logo_manager import build_builtin_icon
+from core.validators import validate_phone
+
 
 def build_whatsapp_payload(digits: str, message: str = "") -> str:
     """Build the QR payload independently of the command line."""

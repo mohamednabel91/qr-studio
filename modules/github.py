@@ -9,11 +9,13 @@
 
 """Github payload construction and CLI handler."""
 
-from urllib.parse import urlparse
-from core.validators import validate_social
 from pathlib import Path
+from urllib.parse import urlparse
+
 from core.generator import generate_qr
 from core.logo_manager import build_builtin_icon
+from core.validators import validate_social
+
 
 def build_github_payload(user_or_url: str) -> tuple[str, str]:
     """Build the QR payload independently of the command line."""

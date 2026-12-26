@@ -11,16 +11,22 @@
 
 import io
 from pathlib import Path
-from urllib.request import Request, urlopen
 from urllib.parse import urlsplit
-from config import MAX_LOGO_BYTES, MAX_LOGO_PIXELS
+from urllib.request import Request, urlopen
 
 from PIL import Image, ImageDraw, ImageFont
-from config import DEFAULT_LOGO_PATH
+
+from config import DEFAULT_LOGO_PATH, MAX_LOGO_BYTES, MAX_LOGO_PIXELS
+
 
 def _load_font(size: int) -> ImageFont.ImageFont:
-    """ load font."""
-    for font_name in ("arialbd.ttf", "arial.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf"):
+    """load font."""
+    for font_name in (
+        "arialbd.ttf",
+        "arial.ttf",
+        "DejaVuSans-Bold.ttf",
+        "DejaVuSans.ttf",
+    ):
         try:
             return ImageFont.truetype(font_name, size)
         except OSError:
@@ -234,7 +240,9 @@ def checked_logo(img: Image.Image) -> Image.Image:
     return img.convert("RGBA")
 
 
-def resolve_single_logo(custom_logo_arg: Path | None = None, *, interactive: bool = True) -> Image.Image | None:
+def resolve_single_logo(
+    custom_logo_arg: Path | None = None, *, interactive: bool = True
+) -> Image.Image | None:
     """Resolve single logo."""
     if custom_logo_arg is not None:
         if custom_logo_arg.exists():
